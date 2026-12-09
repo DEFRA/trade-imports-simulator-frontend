@@ -10,14 +10,16 @@ import {
   updateIuuNotification
 } from '#/server/common/clients/fis-simulator.js'
 import { apiRoute, relay } from '#/server/common/helpers/api-route.js'
+import { FIS_REFERENCE_NOTICE } from '#/client/javascripts/fis/fis-reference.js'
 import { pagination } from '#/server/common/helpers/pagination.js'
 import {
   iuuCheckOutcomeValues,
   iuuCheckOutcomes
 } from './iuu-check-outcomes.js'
 
-// The simulator takes any reference in its path; this keeps to ones that are safe in a URL, such as
-// IUU.GB.2026.0000001, or the "1" it issues first.
+// The simulator takes any reference in its path, so error scenarios can be tested with references FIS
+// would never send; this keeps to ones that are safe in a URL. FIS's own are GBN-FIS-YY-XXXXXX, such as
+// GBN-FIS-26-000001: the create form says when one isn't, but sends it all the same.
 const reference = Joi.string()
   .trim()
   .pattern(/^[A-Za-z0-9._-]+$/)
@@ -75,7 +77,8 @@ export const createNotificationController = {
   handler(_request, h) {
     return h.view('fis/create', {
       pageTitle: 'Create an IUU notification',
-      iuuCheckOutcomes
+      iuuCheckOutcomes,
+      referenceNotice: FIS_REFERENCE_NOTICE
     })
   }
 }

@@ -23,12 +23,12 @@ describe('#describeNotificationMessage', () => {
     expect(
       JSON.parse(
         describeNotificationMessage({
-          reference: ' IUU.GB.2026.0000001 ',
+          reference: ' GBN-FIS-26-000001 ',
           iuuCheckOutcome: 'IUUNotCompliant'
         })
       )
     ).toEqual({
-      reference: 'IUU.GB.2026.0000001',
+      reference: 'GBN-FIS-26-000001',
       lastUpdated: SET_BY_SIMULATOR,
       iuuCheckOutcome: 'IUUNotCompliant'
     })
@@ -38,12 +38,12 @@ describe('#describeNotificationMessage', () => {
     expect(
       JSON.parse(
         describeNotificationMessage({
-          reference: 'IUU.GB.2026.0000001',
+          reference: 'GBN-FIS-26-000001',
           iuuCheckOutcome: ''
         })
       )
     ).toEqual({
-      reference: 'IUU.GB.2026.0000001',
+      reference: 'GBN-FIS-26-000001',
       lastUpdated: SET_BY_SIMULATOR,
       iuuCheckOutcome: null
     })

@@ -1,3 +1,5 @@
+@use 'variables' as *;
+
 // The reference input with its "Use next ID" button beside it, on a row of its own above the other
 // fields, lined up on the input.
 .app-reference-row {
@@ -6,6 +8,21 @@
   grid-column: 1 / -1;
   align-items: flex-end;
   gap: 8px;
+}
+
+// Under the reference, while it isn't a FIS reference: it is sent all the same, for error scenarios.
+.app-reference-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 4px solid $app-blue;
+  background: $app-tint-blue;
+  font-size: 14px;
+  color: $app-text;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 // The message the form will have the simulator publish, as JSON.

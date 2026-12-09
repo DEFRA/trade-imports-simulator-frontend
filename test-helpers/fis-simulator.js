@@ -1,12 +1,19 @@
 import { vi } from 'vitest'
 
+import {
+  fisReference,
+  parseFisReference
+} from '#/client/javascripts/fis/fis-reference.js'
+
+// The year the fake simulator's clock is in, as its notifications are stamped in 2026.
+const year = 26
+
 // A fake trade-imports-fis-simulator-api behind the global fetch mock (.vite/setup-files.js). Like the
 // real one it stores notifications by reference as { created, iuuNotification }, answers with the bare
 // IuuNotification { reference, lastUpdated, iuuCheckOutcome }, refuses a reference it holds already
-// (409, as a problem) or a missing or blank outcome (400, though null is fine), answers an update to one
-// it doesn't hold with a bare
-// 404, and issues the next ID from the
-// largest trailing number. It lists them newest created first, by skip and limit, reads one, deletes
+// (409, as a problem) or a missing or blank outcome (400, though null is fine), takes any reference, answers
+// an update to one it doesn't hold with a bare 404, and issues the next ID after the largest FIS
+// reference (GBN-FIS-YY-XXXXXX) of the year, or GBN-FIS-26-000001. It lists them newest created first, by skip and limit, reads one, deletes
 // one (a bare 404 if it doesn't hold it), and empties itself on a reset.
 export function mockFisSimulator() {
   const notifications = new Map()
@@ -34,13 +41,14 @@ export function mockFisSimulator() {
     )
 
   function nextId() {
-    const largest = [...notifications.keys()]
-      .map((reference) => reference.match(/^(.*?)(\d+)$/))
-      .filter(Boolean)
-      .sort((a, b) => Number(b[2]) - Number(a[2]))[0]
-    if (!largest) return '1'
-    const [, prefix, digits] = largest
-    return prefix + String(Number(digits) + 1).padStart(digits.length, '0')
+    const largest = Math.max(
+      0,
+      ...[...notifications.keys()]
+        .map(parseFisReference)
+        .filter((parsed) => parsed?.year === year)
+        .map(({ sequence }) => sequence)
+    )
+    return fisReference(year, largest + 1)
   }
 
   vi.mocked(fetch).mockResponse(async (request) => {

@@ -1,10 +1,13 @@
 import { sendJson } from '../send-json.js'
+import { isFisReference } from './fis-reference.js'
 import {
   describeNotificationMessage,
   notificationBody
 } from './notification-request.js'
 
-// The IUU notification form. "Use next ID" asks the simulator for the reference after its largest.
+// The IUU notification form. "Use next ID" asks the simulator for the reference after its largest. A
+// reference not in the FIS format, GBN-FIS-YY-XXXXXX, brings up a notice, but is sent all the same, so
+// error scenarios can be tested.
 // Sending posts the IUU check outcome, or null for None, as JSON to the reference's URL, then opens the notification. On
 // refusal it shows the simulator's message instead: a reference that exists already, say (409). The
 // panel `data-preview` names shows the message the simulator will publish to BTMS, and follows every
@@ -14,6 +17,7 @@ export class NotificationForm {
     this.form = form
     this.error = document.getElementById(form.dataset.error)
     this.preview = document.getElementById(form.dataset.preview)
+    this.referenceNotice = form.querySelector('[data-reference-notice]')
 
     form.addEventListener('input', () => this.showMessage())
     form.addEventListener('change', () => this.showMessage())
@@ -73,9 +77,16 @@ export class NotificationForm {
   }
 
   showMessage() {
-    this.preview.textContent = describeNotificationMessage(
-      Object.fromEntries(new FormData(this.form))
-    )
+    const values = Object.fromEntries(new FormData(this.form))
+    this.preview.textContent = describeNotificationMessage(values)
+    this.showReferenceNotice(values.reference?.trim())
+  }
+
+  // Only once something is entered: a blank reference is asked for when sending.
+  showReferenceNotice(reference) {
+    if (this.referenceNotice) {
+      this.referenceNotice.hidden = !reference || isFisReference(reference)
+    }
   }
 
   showError(failure) {
