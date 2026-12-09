@@ -1,7 +1,7 @@
 {#-
   The IUU notification form. Expects `notificationForm`: { method, done, submitText, reference,
-  iuuCheckOutcome } and `iuuCheckOutcomes`. Without a reference it asks for one, offering the
-  simulator's next ID; with one it updates that notification. Sends the IUU check outcome as JSON, then
+  iuuCheckOutcome }, `iuuCheckOutcomes` and `referenceNotice`. Without a reference it asks for one,
+  offering the simulator's next ID, and shows `referenceNotice` while it isn't a FIS reference; with one it updates that notification. Sends the IUU check outcome as JSON, then
   opens `done`, its {reference} filled. It keeps the message-preview panel
   (partials/fis/message-preview.njk) up to date as it changes.
 -#}
@@ -24,7 +24,7 @@
         {{ appInput({
           name: "reference",
           label: { text: "IUU reference" },
-          hint: { text: "For example IUU.GB.2026.0000001" },
+          hint: { text: "In the format GBN-FIS-YY-XXXXXX, for example GBN-FIS-26-000001" },
           spellcheck: false,
           autocomplete: "off",
           classes: "app-input--reference"
@@ -36,6 +36,7 @@
           attributes: { "data-next-id": "/fis/api/next-id" }
         }) }}
       </div>
+      <p class="app-reference-notice" data-reference-notice role="status" hidden>{{ referenceNotice }}</p>
     {% endif %}
     {{ appSelect({
       name: "iuuCheckOutcome",
